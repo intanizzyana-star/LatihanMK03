@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use function Dfp40443\csrf_token;
+use function Dfp40443\h;
+
 require_once __DIR__ . '/session_guard.php';
 $user = require_auth();
 ?>

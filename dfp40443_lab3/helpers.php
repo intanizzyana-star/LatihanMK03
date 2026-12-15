@@ -1,9 +1,36 @@
 <?php
 declare(strict_types=1);
 
+namespace Dfp40443;
+
 function h(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function alert(string $message, string $type = 'info'): string
+{
+    $validTypes = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
+    if (!in_array($type, $validTypes, true)) {
+        throw new \InvalidArgumentException('Invalid alert type.');
+    }
+
+    return '<div class="alert alert-' . $type . '" role="alert">'
+        . h($message)
+        . '</div>';
+}
+
+/**
+ * @return array<string, array{name: string, hash: string}>
+ */
+function load_users(): array
+{
+    $users = require __DIR__ . '/users.php';
+    if (!is_array($users)) {
+        throw new \UnexpectedValueException('The users file must return an array.');
+    }
+
+    return $users;
 }
 
 function csrf_token(): string

@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use function Dfp40443\load_users;
+use function Dfp40443\valid_csrf_token;
+
 require_once __DIR__ . '/session_guard.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -16,10 +19,10 @@ if (!valid_csrf_token()) {
 
 $email = trim((string) ($_POST['email'] ?? ''));
 $password = (string) ($_POST['password'] ?? '');
-$users = require __DIR__ . '/users.php';
+$users = load_users();
 $user = $users[$email] ?? null;
 
-if ($user === null || !password_verify($password, $user['password_hash'])) {
+if ($user === null || !password_verify($password, $user['hash'])) {
     header('Location: login.php?error=1');
     exit;
 }

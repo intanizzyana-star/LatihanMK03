@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use function Dfp40443\end_session;
+use function Dfp40443\load_users;
+
 require_once __DIR__ . '/helpers.php';
 
 const TIMEOUT = 900;
@@ -22,7 +25,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 /**
- * @return array{name: string, password_hash: string}|null
+ * @return array{name: string, hash: string}|null
  */
 function current_user(): ?array
 {
@@ -37,7 +40,7 @@ function current_user(): ?array
         return null;
     }
 
-    $users = require __DIR__ . '/users.php';
+    $users = load_users();
     if (!isset($users[$email])) {
         end_session();
         return null;
@@ -48,7 +51,7 @@ function current_user(): ?array
 }
 
 /**
- * @return array{name: string, password_hash: string}
+ * @return array{name: string, hash: string}
  */
 function require_auth(): array
 {
