@@ -17,9 +17,22 @@ if (!valid_csrf_token()) {
     exit('Your form has expired. Return to the login page and try again.');
 }
 
-$email = trim((string) ($_POST['email'] ?? ''));
-$password = (string) ($_POST['password'] ?? '');
-$users = load_users();
+$email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
+$password = filter_input(INPUT_POST, 'password', FILTER_UNSAFE_RAW);
+
+if (!is_string($email) || !is_string($password)) {
+    header('Location: login.php?error=1');
+    exit;
+}
+
+try {
+    $users = load_users();
+} catch (\UnexpectedValueException $exception) {
+    error_log('Unable to load users: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Unable to process sign in. Please try again later.');
+}
+
 $user = $users[$email] ?? null;
 
 if ($user === null || !password_verify($password, $user['hash'])) {
